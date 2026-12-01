@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Concerns;
 
 use App\Enums\YouthProfileStatus;
+use App\Models\Purok;
 use App\Models\User;
 use App\Models\YouthValidation;
 use Closure;
@@ -144,11 +145,38 @@ trait ValidatesYouthRegistrationFields
             'civilStatus' => ['required', Rule::in(['Single', 'Married', 'Widowed', 'Separated'])],
             'soloParent' => ['required', Rule::in(['yes', 'no'])],
             'barangay' => ['required', 'string', 'max:100'],
-            'purokSitio' => ['required', 'string', 'max:100'],
+            'purokSitio' => ['required', 'string', 'max:100', $this->validPurokForBarangayRule()],
             'city' => ['required', 'string', 'max:100'],
             'province' => ['required', 'string', 'max:100'],
             'zipcode' => ['required', 'string', 'max:10'],
         ];
+    }
+
+    /**
+     * Validate that a submitted purok/sitio exists in the official puroks catalog
+     * for the submitted (or fallback) barangay.
+     */
+    protected function validPurokForBarangayRule(?string $fallbackBarangay = null): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($fallbackBarangay): void {
+            if (! is_string($value) || trim($value) === '') {
+                return;
+            }
+
+            $barangay = trim((string) ($this->input('barangay') ?: $fallbackBarangay ?? ''));
+            if ($barangay === '') {
+                return;
+            }
+
+            $exists = Purok::query()
+                ->whereRaw('LOWER(barangay) = ?', [strtolower($barangay)])
+                ->whereRaw('LOWER(name) = ?', [strtolower(trim($value))])
+                ->exists();
+
+            if (! $exists) {
+                $fail("The selected purok/sitio is not valid for Barangay {$barangay}.");
+            }
+        };
     }
 
     /**

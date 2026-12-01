@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             LibraryBarangaysSeeder::class,
+            LibraryPuroksSeeder::class,
             LibraryCommitteesSeeder::class,
             LibraryOrganizationsSeeder::class,
             LibraryScholarPositionsSeeder::class,
