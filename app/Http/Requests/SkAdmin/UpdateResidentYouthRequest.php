@@ -109,7 +109,7 @@ class UpdateResidentYouthRequest extends FormRequest
             'civilStatus' => ['sometimes', 'required', Rule::in(['Single', 'Married', 'Widowed', 'Separated'])],
             'soloParent' => ['sometimes', 'required', Rule::in(['yes', 'no'])],
             'barangay' => ['sometimes', 'required', 'string', 'max:100'],
-            'purokSitio' => ['sometimes', 'required', 'string', 'max:100'],
+            'purokSitio' => ['sometimes', 'required', 'string', 'max:100', $this->validPurokForBarangayRule($youthProfile?->barangay)],
             'city' => ['sometimes', 'required', 'string', 'max:100'],
             'province' => ['sometimes', 'required', 'string', 'max:100'],
             'zipcode' => ['sometimes', 'required', 'string', 'max:10'],

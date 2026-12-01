@@ -9,8 +9,6 @@ use App\Enums\UserStatus;
 use App\Enums\YouthProfileStatus;
 use App\Exceptions\DuplicateYouthRecordException;
 use App\Mail\YouthValidatedEmail;
-use App\Models\Barangay;
-use App\Models\Purok;
 use App\Models\User;
 use App\Models\YouthProfile;
 use App\Services\SmsService;
@@ -101,23 +99,6 @@ class CreateResidentYouthRecordAction
                 'reviewed_by' => Auth::id(),
                 'reviewed_at' => now(),
             ];
-
-            $barangayName = $data['barangay'] ?? null;
-            $purokName = trim($data['purokSitio'] ?? '');
-
-            if (! empty($barangayName) && ! empty($purokName)) {
-                $barangayModel = Barangay::where('name', $barangayName)->first();
-                Purok::firstOrCreate(
-                    [
-                        'name' => $purokName,
-                        'barangay' => $barangayName,
-                    ],
-                    [
-                        'barangay_id' => $barangayModel?->id,
-                        'user_id' => Auth::id(),
-                    ]
-                );
-            }
 
             $youthProfile = $this->createYouthProfileAction->execute($user, $mappedProfileData, $attachedId);
 

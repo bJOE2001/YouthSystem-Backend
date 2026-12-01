@@ -8,8 +8,6 @@ use App\Enums\UserStatus;
 use App\Enums\YouthProfileStatus;
 use App\Exceptions\DuplicateYouthRecordException;
 use App\Mail\YouthValidatedEmail;
-use App\Models\Barangay;
-use App\Models\Purok;
 use App\Models\User;
 use App\Models\YouthProfile;
 use App\Models\YouthValidation;
@@ -89,23 +87,6 @@ class ApproveYouthRegistrationAction
                 'must_change_password' => true,
                 'email_verified_at' => now(),
             ]);
-
-            $barangayName = $validation->barangay;
-            $purokName = trim((string) $validation->purok_sitio);
-
-            if (! empty($barangayName) && ! empty($purokName)) {
-                $barangayModel = Barangay::where('name', $barangayName)->first();
-                Purok::firstOrCreate(
-                    [
-                        'name' => $purokName,
-                        'barangay' => $barangayName,
-                    ],
-                    [
-                        'barangay_id' => $barangayModel?->id,
-                        'user_id' => Auth::id(),
-                    ]
-                );
-            }
 
             $reviewedAt = now();
             $reviewedBy = Auth::id();
